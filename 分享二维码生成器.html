@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成分享二维码</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .qr-result {
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .qr-result.show {
+            display: block;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+        }
+        
+        .share-text {
+            color: #666;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+        
+        .tips {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .tips h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .tips ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .tips li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 技能五子棋 - 分享二维码生成器</h1>
+        
+        <div class="input-group">
+            <label for="gameUrl">输入你的游戏网址：</label>
+            <input type="url" id="gameUrl" placeholder="例如：https://your-username.github.io/skill-gomoku/">
+        </div>
+        
+        <button onclick="generateQR()">生成分享二维码</button>
+        
+        <div class="qr-result" id="qrResult">
+            <h2>扫码即可开始游戏！</h2>
+            <div id="qrcode"></div>
+            <p class="share-text">
+                <strong>分享文案：</strong><br>
+                🎮 快来玩技能五子棋！<br>
+                这是一款超有趣的五子棋游戏，有5种特殊技能可以使用！<br>
+                扫码或点击链接即可开始：<br>
+                <span id="urlText"></span>
+            </p>
+        </div>
+        
+        <div class="tips">
+            <h3>💡 分享小贴士</h3>
+            <ul>
+                <li>可以把二维码截图保存，发到朋友圈、微信群</li>
+                <li>也可以直接复制网址链接分享</li>
+                <li>建议配上游戏截图会更吸引人</li>
+                <li>可以在B站、抖音等平台发布游戏视频</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 使用QRCode.js生成二维码 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+    <script>
+        let qrcode = null;
+        
+        function generateQR() {
+            const url = document.getElementById('gameUrl').value.trim();
+            
+            if (!url) {
+                alert('请输入游戏网址！');
+                return;
+            }
+            
+            // 验证URL格式
+            try {
+                new URL(url);
+            } catch (e) {
+                alert('请输入有效的网址！例如：https://your-username.github.io/skill-gomoku/');
+                return;
+            }
+            
+            // 清除旧的二维码
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+            
+            // 生成新二维码
+            qrcode = new QRCode(qrcodeDiv, {
+                text: url,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // 显示结果
+            document.getElementById('urlText').textContent = url;
+            document.getElementById('qrResult').classList.add('show');
+            
+            // 滚动到二维码位置
+            setTimeout(() => {
+                qrcodeDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+        
+        // 回车键触发生成
+        document.getElementById('gameUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>
+

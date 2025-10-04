@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技能五子棋 - Skill Gomoku</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 游戏启动界面 -->
+    <div id="startScreen" class="start-screen">
+        <div class="start-content">
+            <h1 class="start-title">🎮 技能五子棋</h1>
+            <p class="start-subtitle">Skill Gomoku - 五子连珠，技能对决</p>
+            
+            <div class="game-intro">
+                <p class="intro-text">
+                    这是一款创新的五子棋游戏，在传统玩法基础上加入了<strong>5种独特技能</strong>，
+                    让对局更加刺激多变！合理运用技能，扭转战局，成为真正的棋艺大师！
+                </p>
+            </div>
+            
+            <div class="skills-intro">
+                <h3 class="skills-intro-title">⚔️ 技能一览</h3>
+                <div class="skills-grid">
+                    <div class="skill-intro-card">
+                        <div class="skill-intro-icon">🌪️</div>
+                        <div class="skill-intro-name">飞沙走石</div>
+                        <div class="skill-intro-desc">移除一个敌方棋子，破坏对方布局</div>
+                    </div>
+                    
+                    <div class="skill-intro-card">
+                        <div class="skill-intro-icon">💧</div>
+                        <div class="skill-intro-name">静如止水</div>
+                        <div class="skill-intro-desc">跳过对方回合，获得连续行动</div>
+                    </div>
+                    
+                    <div class="skill-intro-card">
+                        <div class="skill-intro-icon">⚡</div>
+                        <div class="skill-intro-name">力拔山兮</div>
+                        <div class="skill-intro-desc">立即获得胜利，展现绝对实力</div>
+                    </div>
+                    
+                    <div class="skill-intro-card">
+                        <div class="skill-intro-icon">🔥</div>
+                        <div class="skill-intro-name">东山再起</div>
+                        <div class="skill-intro-desc">败局时重置游戏，卷土重来</div>
+                    </div>
+                    
+                    <div class="skill-intro-card">
+                        <div class="skill-intro-icon">🔄</div>
+                        <div class="skill-intro-name">两极反转</div>
+                        <div class="skill-intro-desc">强制平局，保持不败之身</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-rules">
+                <p class="rules-text">
+                    ⭐ 每个技能每局限用<strong>1次</strong> | 
+                    ⭐ 每回合只能发动<strong>1个</strong>技能 | 
+                    ⭐ 先连成<strong>5子</strong>获胜
+                </p>
+            </div>
+            
+            <button id="startGameBtn" class="start-game-btn">
+                🎮 开始游戏
+            </button>
+        </div>
+    </div>
+    
+    <!-- 游戏主界面 -->
+    <div class="game-container" id="gameContainer" style="display: none;">
+        <header>
+            <h1>🎮 技能五子棋</h1>
+            <p class="subtitle">五子连珠，技能对决</p>
+            <!-- 音乐控制按钮 -->
+            <button id="musicToggle" class="music-toggle" title="音乐控制">
+                🔊
+            </button>
+        </header>
+        
+        <div class="game-content">
+            <!-- 技能侧边栏 -->
+            <div class="skills-panel">
+                <h2>🌟 技能系统</h2>
+                <div class="current-player">
+                    <div class="player-indicator">
+                        <span id="currentPlayerText">当前回合：</span>
+                        <div id="currentPlayerPiece" class="piece black"></div>
+                    </div>
+                </div>
+                
+                <div class="skills-container">
+                    <button class="skill-btn" id="skill-sandstorm" data-skill="sandstorm">
+                        <div class="skill-icon">🌪️</div>
+                        <div class="skill-name">飞沙走石</div>
+                        <div class="skill-desc">移除一个敌方棋子</div>
+                        <div class="skill-status">可用</div>
+                    </button>
+                    
+                    <button class="skill-btn" id="skill-stillwater" data-skill="stillwater">
+                        <div class="skill-icon">💧</div>
+                        <div class="skill-name">静如止水</div>
+                        <div class="skill-desc">跳过对方回合</div>
+                        <div class="skill-status">可用</div>
+                    </button>
+                    
+                    <button class="skill-btn" id="skill-mountain" data-skill="mountain">
+                        <div class="skill-icon">⚡</div>
+                        <div class="skill-name">力拔山兮</div>
+                        <div class="skill-desc">立即获得胜利</div>
+                        <div class="skill-status">可用</div>
+                    </button>
+                    
+                    <button class="skill-btn" id="skill-comeback" data-skill="comeback">
+                        <div class="skill-icon">🔥</div>
+                        <div class="skill-name">东山再起</div>
+                        <div class="skill-desc">败局时重置游戏</div>
+                        <div class="skill-status">可用</div>
+                    </button>
+                    
+                    <button class="skill-btn" id="skill-reverse" data-skill="reverse">
+                        <div class="skill-icon">🔄</div>
+                        <div class="skill-name">两极反转</div>
+                        <div class="skill-desc">强制平局</div>
+                        <div class="skill-status">可用</div>
+                    </button>
+                </div>
+                
+                <div class="skill-log">
+                    <h3>📜 技能记录</h3>
+                    <div id="skillLogContent" class="skill-log-content">
+                        <p class="empty-log">暂无技能使用记录</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 游戏棋盘 -->
+            <div class="board-section">
+                <div class="board-container">
+                    <canvas id="gameBoard" width="600" height="600"></canvas>
+                </div>
+                <div class="game-controls">
+                    <button id="resetBtn" class="control-btn">🔄 重新开始</button>
+                    <button id="undoBtn" class="control-btn">↩️ 悔棋</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 技能确认弹窗 -->
+    <div id="skillModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">确认使用技能？</h3>
+            <p id="modalDescription"></p>
+            <div class="modal-buttons">
+                <button id="confirmSkill" class="modal-btn confirm">确认使用</button>
+                <button id="cancelSkill" class="modal-btn cancel">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏结束弹窗 -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content game-over">
+            <h2 id="gameOverTitle"></h2>
+            <p id="gameOverMessage"></p>
+            <button id="gameOverBtn" class="modal-btn confirm">开始新游戏</button>
+        </div>
+    </div>
+    
+    <!-- 飞沙走石动画容器 -->
+    <div id="animationContainer" class="animation-container"></div>
+    
+    <!-- 背景音乐播放器 -->
+    <audio id="backgroundMusic" loop>
+        <source src="background-music.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+    
+    <script src="game.js"></script>
+</body>
+</html>
+
